@@ -35,13 +35,36 @@ const MOCKUP_NOW = new Date('2026-11-19T10:00:00+09:00');
  * auto: true にすると、テストの中で使わなくても毎回動く。
  * use() の前がテストの前、use() の後がテストの後に動く。
  */
-export const test = base.extend<{ failOnPageError: void }>({
+export const test = base.extend<{ failOnPageError: void; cspViolations: string[] }>({
   failOnPageError: [
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await use();
       expect(errors, 'ページで JavaScript のエラーが起きた').toEqual([]);
+    },
+    { auto: true },
+  ],
+  /**
+   * CSP（Content-Security-Policy。build/csp.ts）に止められたものの一覧。
+   *
+   * ビルドした HTML には、外とつないでよい先を絞る CSP が書いてある。
+   * 画面・Excel出力・バックアップなど、ふつうの操作で何かが止められたら、CSP の書き漏れなので失敗にする。
+   * ブラウザは、止めたときに「Refused to ... Content Security Policy ...」というエラーをコンソールに出すので、それを集める。
+   * ページを読み込み直しても、コンソールの知らせは続けて受け取れる。
+   *
+   * わざと止めさせるテスト（e2e/csp.spec.ts）は、この一覧を受け取って中身を確かめ、確かめた後に空にする。
+   */
+  cspViolations: [
+    async ({ page }, use) => {
+      const violations: string[] = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error' && message.text().includes('Content Security Policy')) {
+          violations.push(message.text());
+        }
+      });
+      await use(violations);
+      expect(violations, 'CSP に止められたものがある').toEqual([]);
     },
     { auto: true },
   ],
