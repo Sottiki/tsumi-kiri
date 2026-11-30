@@ -273,11 +273,20 @@
 
 **タスク**
 - [ ] 10-2 web-design-guidelines でレビューし、指摘を直す
+  - 直さない指摘は、理由と一緒にこの下に書く
 - [ ] 10-3 README.md：概要、スクショ、使い方、公開 URL
+  - スクショは、10-4 の画面案の画像を使う（2026-11-30 決定）
 - [ ] 10-4 画面案の画像を置き、SPEC.md と README から参照する（画面案のリンクは非公開のため）
   - 画像は、ユーザーがキャンバスから書き出して用意する（画面案はキャンバス専用の部品で書かれていて、手元のブラウザで描くには手間がかかるため）
-  - 画像は `docs/images/` に置き、相対パスで参照する。画面案は `mockup-main.png`・`mockup-excel.png`・`mockup-detail-panel.png`。10-3 の README のスクショも同じ場所に置く（例 `screenshot-main.png`）
-- [ ] 10-5 Dependabot の弱点の知らせ（alerts）を有効にする。`npm audit` に残っているものを見直す
+  - 画像は `docs/images/` に置き、相対パスで参照する。画面案は `mockup-main.png`・`mockup-excel.png`・`mockup-detail-panel.png`
+- [ ] 10-5 Dependabot で依存を見張る。`npm audit` に残っているものを見直す
+  - 弱点の知らせ（alerts）を有効にした（2026-11-30）。本番用の critical だけを残し、ほかは自動で閉じるルール（auto-triage rules）をリポジトリの設定画面で作る
+  - version updates：毎月1日に、本番用のパッケージを上げる PR を1件にまとめて作る。公開から14日たった版だけ（`.github/dependabot.yml`）
+  - 弱点を直す PR を自動で作る security updates は使わない
+  - `.npmrc` の `min-release-age=14` で、`npm install` も公開から14日たっていない版を入れない
   - 2026-11-25 の時点で、ExcelJS が使う `uuid` に中くらいの弱点が1件ある。特定の使い方をしたときだけ起きるもので、このアプリでは起きない見込み。直すには ExcelJS を古い版に戻すしかないので、様子見にしている
-- [ ] 10-6 ページの頭に CSP（Content-Security-Policy）を書き、外とつないでよい先を Google Fonts だけに絞る。万一パッケージに悪いコードが混ざっても、データを外へ送れないようにするため
+  - 2026-11-30 に alerts を有効にすると、開発用の `minimatch` にも中くらいの弱点が1件出た。上の `uuid` と同じく critical ではないので、ルールで自動で閉じる
+- [x] 10-6 ページの頭に CSP（Content-Security-Policy）を書き、外とつないでよい先を Google Fonts だけに絞る。万一パッケージに悪いコードが混ざっても、データを外へ送れないようにするため
   - `file://` で開いたときと GitHub Pages の両方で、画面・Excel出力・バックアップが動くことを確かめる
+  - スクリプトと CSS は、ビルドしたものの中身の指紋（ハッシュ）だけを許す（`build/csp.ts`。決定事項85）
+  - `file://` は画面のテストで確かめる（どのテストでも、CSP に止められたものがあれば失敗にする）。GitHub Pages はマージして公開された後に確かめる
