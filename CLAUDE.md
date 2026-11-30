@@ -10,6 +10,7 @@ Tsumikiri（工数ガント）は、工数を入力するとPJTの日程とガ�
 
 - Conventional Commits 形式（feat: / fix: / docs: / refactor:）
 - 1行目は50文字以内、日本語のみ
+- Dependabot が作るコミット（`chore(deps): bump ...`）は例外。ボットのコミットなので英語のままにする
 
 ## ブランチ
 
@@ -59,6 +60,12 @@ tasks.md の1段階を、1つのブランチ・1つの PR で進める。並行�
 5. タスクにチェックを付け、PR を作る
 6. ドキュメントを見直す：tasks.md・SPEC.md・DESIGN.md（冒頭の状態の行も）・architecture.md（2章のファイル一覧・8章の図も）、コード内の「段階Nで〜」のコメント、PR の本文。書いた内容と実装が一致しているかも見る
 7. 人の確認と、マージの OK をもらう
+
+## 依存パッケージ
+
+- 公開から14日たっていない版は入れない。`.npmrc` の `min-release-age=14` で、`npm install` が選ぶ版（子の依存も含む）を絞っている。急ぎで待てないものは `min-release-age-exclude` に足し、理由を残す
+- Dependabot が毎月1日に、本番用のパッケージを上げる PR を1件にまとめて作る（`.github/dependabot.yml`）。CI が通るかを見てからマージする
+- 弱点の知らせ（alerts）は、本番用の critical だけを残す。リポジトリの Security タブで見る
 
 ## MCP・外部ツール
 
