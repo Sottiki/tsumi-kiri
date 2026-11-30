@@ -144,3 +144,26 @@ test('タブをドラッグして並べ替えると、線が出て、離すと�
   await page.keyboard.press('Control+z');
   expect(await tabNames(page)).toEqual([SAMPLE_NAME, 'B', 'C']);
 });
+
+test('空白のない長い名前でも、削除の確認の問いはダイアログの中で折り返す（段階10B）', async ({
+  page,
+}) => {
+  await openOnMockupDay(page);
+  const longName = 'A'.repeat(120);
+  await addProjectNamed(page, longName);
+
+  await tabBar(page)
+    .getByRole('button', { name: `「${longName}」のメニュー` })
+    .click();
+  await page.getByRole('button', { name: '削除' }).click();
+  const dialog = page.getByRole('dialog', { name: `「${longName}」を削除しますか？` });
+  await expect(dialog).toBeVisible();
+
+  // 問いの右端が、ダイアログの右端を超えない
+  const dialogBox = await dialog.boundingBox();
+  const titleBox = await dialog.getByRole('heading').boundingBox();
+  if (dialogBox === null || titleBox === null) throw new Error('ダイアログが見えません');
+  expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(dialogBox.x + dialogBox.width);
+  // 横にはみ出していない（中身の幅が、見えている幅に収まる）
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});

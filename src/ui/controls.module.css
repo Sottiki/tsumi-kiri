@@ -3,7 +3,11 @@
  * 値は tokens.css の変数だけを使う。余白（9px 14〜16px、7〜8px 10px）は DESIGN.md の Components に書かれた値。
  */
 
-/* --- ボタンの共通部分 --- */
+/*
+ * --- ボタンの共通部分 ---
+ * マウスを乗せたときの見た目（DESIGN.md の Components「マウスを乗せたとき」、段階10B）：
+ * 白地のボタンは button-quiet の地、主ボタンは link-hover の濃い青、閉じるボタンは border-strong の枠
+ */
 .button {
   font: inherit;
   border: 1px solid transparent;
@@ -19,6 +23,9 @@
   color: var(--color-on-surface);
   border-color: var(--color-border-strong);
 }
+.secondary:hover {
+  background: var(--color-button-quiet);
+}
 
 /* button-primary：青地に白文字。主ボタン（Excel出力） */
 .primary {
@@ -28,6 +35,10 @@
   background: var(--color-primary);
   color: var(--color-surface);
   border-color: var(--color-primary);
+}
+.primary:hover {
+  background: var(--color-link-hover);
+  border-color: var(--color-link-hover);
 }
 
 /* button-add-task：白地に青文字、青い枠、角丸 md */
@@ -39,6 +50,9 @@
   color: var(--color-primary);
   border-color: var(--color-primary);
   border-radius: var(--rounded-md);
+}
+.addTask:hover {
+  background: var(--color-button-quiet);
 }
 
 /* --- 入力欄（input）。枠は border-strong、余白 7px 10px --- */
@@ -71,6 +85,9 @@
   color: var(--color-error);
   border-color: var(--color-error-border);
 }
+.danger:hover {
+  background: var(--color-button-quiet);
+}
 
 /*
  * icon-button-close：閉じるボタン（32px、button-quiet の地、枠なし、×のアイコン）。
@@ -89,4 +106,8 @@
   border: 1px solid transparent;
   border-radius: var(--rounded-sm);
   cursor: pointer;
+}
+/* もとから button-quiet の地なので、乗せたときは枠を出す */
+.iconClose:hover {
+  border-color: var(--color-border-strong);
 }

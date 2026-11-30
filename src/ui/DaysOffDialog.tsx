@@ -127,6 +127,8 @@ export function DaysOffDialog({ onClose }: { onClose: () => void }) {
           <input
             className={controls.input}
             type="text"
+            // 「名前」の欄なので、ブラウザが住所録の名前を候補に出すことがある。出さないようにする
+            autoComplete="off"
             placeholder="例：年末休業、有給"
             value={label}
             onChange={(event) => setLabel(event.target.value)}

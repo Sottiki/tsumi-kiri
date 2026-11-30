@@ -278,6 +278,7 @@ function PanelHeader({
       <DraftInput
         className={styles.nameInput}
         aria-label="タスク名"
+        autoComplete="off"
         value={task.name}
         onDraft={handleName}
       />
@@ -330,6 +331,7 @@ function EffortSection({ task, row }: { task: Task; row: ScheduleRow }) {
               <DraftInput
                 className={styles.valueInput}
                 inputMode="decimal"
+                autoComplete="off"
                 value={formatTenths(row.effortTenths)}
                 onDraft={handleEffort}
               />
@@ -339,6 +341,7 @@ function EffortSection({ task, row }: { task: Task; row: ScheduleRow }) {
               <DraftInput
                 className={styles.valueInput}
                 inputMode="numeric"
+                autoComplete="off"
                 value={String(row.progressPct)}
                 onDraft={handleProgress}
               />

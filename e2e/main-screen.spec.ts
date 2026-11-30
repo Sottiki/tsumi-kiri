@@ -126,3 +126,46 @@ test('通常／残業を切り替えると、表の日程が変わる', async ({
   await expect(row(page, '5-1')).toContainText('未着手');
   await expect(row(page, '5-1')).not.toContainText('超過');
 });
+
+test('キーボードで上の行の欄へ移っても、欄が固定した見出しの下に隠れない（段階10B）', async ({
+  page,
+}) => {
+  await openOnMockupDay(page);
+  // 画面を低くして、表とガントの箱が十分にスクロールできるようにする
+  await page.setViewportSize({ width: 1512, height: 640 });
+  const scroll = page.getByTestId('board-scroll');
+  // 見出しの3段目（日付）の下端が、固定した見出しの下端
+  const headerBottom = async () => {
+    const box = await page.getByTestId('date-head-row').boundingBox();
+    if (box === null) throw new Error('見出しがありません');
+    return box.y + box.height;
+  };
+
+  // 最初のタスク（1-1）の工数の欄が、箱の中にありながら、見出しの下に入る位置までスクロールする。
+  // 欄が箱の外まで出ていると、ブラウザは欄を真ん中までスクロールするので隠れない。
+  // 起きるのは「箱の中にはあるが、固定した見出しに隠れている」ときで、
+  // ブラウザは見えていると思ってスクロールしない。そこで、欄の上端を箱の上端から 30px の所に置く
+  const effort = row(page, '1-1').getByRole('textbox').first();
+  await effort.evaluate((input) => {
+    const box = input.closest('[data-testid="board-scroll"]');
+    if (box === null) throw new Error('スクロールの箱がありません');
+    // 欄の上端の、箱の中身の上端からの距離
+    const inputTop =
+      input.getBoundingClientRect().top -
+      box.getBoundingClientRect().top -
+      box.clientTop +
+      box.scrollTop;
+    box.scrollTop = inputTop - 30;
+  });
+  await expect.poll(() => scroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  const hiddenBox = await effort.boundingBox();
+  expect(hiddenBox?.y ?? 0).toBeLessThan(await headerBottom());
+
+  // その欄へフォーカスを移す（Tab で移ったときと同じく、ブラウザが見える所までスクロールする）
+  await effort.focus();
+  await expect(effort).toBeFocused();
+  // 欄の上端が、見出しの下端より下にある（scroll-padding-top の分を空けて止まる）
+  await expect
+    .poll(async () => (await effort.boundingBox())?.y ?? 0)
+    .toBeGreaterThanOrEqual(await headerBottom());
+});

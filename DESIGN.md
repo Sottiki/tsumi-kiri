@@ -149,6 +149,14 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface}"
     rounded: "{rounded.sm}"
+  button-primary-hover:
+    backgroundColor: "{colors.link-hover}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.sm}"
+  button-secondary-hover:
+    backgroundColor: "{colors.button-quiet}"
+    textColor: "{colors.on-surface}"
+    rounded: "{rounded.sm}"
   button-add-task:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.primary}"
@@ -310,7 +318,7 @@ components:
 トークンは上の YAML のとおり。役割ごとの使い方：
 
 - **基本**：画面の背景は `background`、カード・表・パネルは `surface`。文字は `on-surface`、ラベルと補足は `on-surface-sub`。枠はカードとパネルが `border`、入力欄とボタンと表の区切りが `border-strong`
-- **青（primary）**：主ボタン、末端タスクのバーの完了分、カード下端の進捗ライン、開いているタスクの枠。末端のバーの残りは `primary-soft`。開いているタスクのガントの行は `focus-row`、カードの外側には `focus-ring` を3px付ける
+- **青（primary）**：主ボタン、末端タスクのバーの完了分、カード下端の進捗ライン、開いているタスクの枠。末端のバーの残りは `primary-soft`。開いているタスクのガントの行は `focus-row`、カードの外側には `focus-ring` を3px付ける。主ボタンにマウスを乗せたときは、濃い青の `link-hover`（Components の「マウスを乗せたとき」）
 - **グレー（工程・親）**：工程の帯は `phase` に白文字。工程の行のガント側は `phase-row`。親カードは `parent-card` と `parent-border`。親・工程のバーは完了分 `parent-done`、残りは親 `parent-rest`、工程 `phase-rest`。ツリー線は `tree-line`
 - **赤（error）**：エンド日を超えたものだけに使う。文字・バーの完了分・優先度 high・削除ボタンは `error`、バーの残りは `error-soft`。超過したタスクのカードは `error-card`、警告の枠と超過の完了予定カードは `error-panel` と `error-border`、警告の文章は `on-error-panel`
 - **エンド日の線**：`end-line` の2pxの実線を、エンド日の列の右に引く
@@ -324,6 +332,7 @@ components:
 ## Typography
 
 - 本文は **Noto Sans JP**。数字・日付・ID は **Inter** にして、桁をそろえて読みやすくする
+  - タスク表の数値と日付の列（工数・進捗・残工数・開始・終了・期日。工程の帯も）は、数字を同じ幅にする（`font-variant-numeric: tabular-nums`）。Inter は数字ごとに幅が違い（1 が狭い）、そのままだと `1.0` と `8.5` で桁が縦にずれるため。休業日・有給のダイアログの日付も同じ（段階10B、2026-11-30）
 - Google Fonts から読み込む。オフラインで開いたときは、システムの書体で表示されて良い
 - 使い分け：
 
@@ -411,6 +420,13 @@ components:
 トークンは上の YAML のとおり。YAML に書けない部分：
 
 - **ボタン**：`button-primary` と `button-secondary` は余白 9px 14〜16px、枠は `border-strong`（主ボタンは `primary`）。`button-danger` の枠は `error-border`。`button-add-task` の枠は `primary`
+- **マウスを乗せたとき**（段階10B、2026-11-30。web-design-guidelines のレビューで足した）：押せることが分かるよう、ボタンの地を変える
+  - 白地のボタン（`button-secondary`・`button-add-task`・`button-danger`・`icon-button`、モード切り替えと優先度の選んでいない方、開閉マーク）は `button-quiet` の地（`button-secondary-hover`）。PJTタブ・メニューの項目・休業日の削除と同じ
+  - `button-primary` は、地と枠を `link-hover`（`button-primary-hover`）
+  - もとから `button-quiet` の地の `icon-button-close` は、枠を `border-strong` にする
+  - 工程の帯の「＋」は、地を `button-quiet`、アイコンを `phase` にして、白黒を入れ替える（白いアイコンのままだと、薄い地の上で見えにくいため）
+  - 選んでいる側（モード切り替えの黒、優先度の色の地）と、押せないボタンは変えない
+  - タスクのカード全体には付けない。一覧のどこでも押せるので、マウスを動かすたびに色が変わってうるさいため。押せることは指の形のカーソルで分かる
 - **ヘッダのボタン**：右端に「休業日・有給」「バックアップ」（`button-secondary`）、「Excel出力」（`button-primary`）の順に並べる。「休業日・有給」は画面案にないので、「バックアップ」と同じ形にする
 - **モード切り替え**：2つのボタンを `border-strong` の枠で囲む。選んでいる方が `mode-toggle-active`
 - **入力欄**：枠は `border-strong`、余白 7〜8px 10px。表の中の数値の入力欄（`input-table`）は右寄せで、工数は幅46px、進捗は幅36px

@@ -16,10 +16,15 @@
   padding: 0 var(--spacing-2xl) var(--spacing-2xl);
 }
 
-/* 縦横どちらにもスクロールする箱。sticky はこの箱に対して効く */
+/*
+ * 縦横どちらにもスクロールする箱。sticky はこの箱に対して効く。
+ * scroll-padding-top：キーボードで欄へ移ったとき、ブラウザは欄が見えるところまでスクロールする。
+ * そのとき、上に固定した見出し（3段 ＋ 下端の線 1px）の下に欄が隠れないよう、見出しの高さの分を空けて止めてもらう
+ */
 .scroll {
   height: 100%;
   overflow: auto;
+  scroll-padding-top: calc(var(--spacing-layout-header-row) * 3 + 1px);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-lg);
@@ -151,12 +156,17 @@
   width: 44px;
   text-align: center;
 }
+/*
+ * 数値と日付の列は、数字を同じ幅にして、桁を縦にそろえる（tabular-nums。DESIGN.md の Typography、段階10B）。
+ * Inter は数字ごとに幅が違う（1 は狭い）ので、そのままだと 1.0 と 8.5 で桁がずれる
+ */
 /* 工数・残工数（56px）。数値は右寄せ */
 .colNumber {
   flex: none;
   width: 56px;
   padding-right: var(--spacing-sm);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .colNumberBold {
   composes: colNumber;
@@ -168,12 +178,14 @@
   width: 52px;
   padding-right: var(--spacing-sm);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 /* 開始・終了・期日（54px） */
 .colDate {
   flex: none;
   width: 54px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 /* 中の札（終了日の背景など）を真ん中に置く版 */
 .colDateCenter {
@@ -277,6 +289,14 @@
   background: none;
   color: var(--color-on-phase);
   cursor: pointer;
+}
+/*
+ * マウスを乗せたとき：地を button-quiet、アイコンを帯の色（phase）にして、白黒を入れ替える。
+ * ほかの白地のボタンと同じ button-quiet の地だが、白いアイコンのままだと薄い地の上で見えにくいため
+ */
+.phaseAdd:hover {
+  background: var(--color-button-quiet);
+  color: var(--color-phase);
 }
 
 .phaseEnd {
@@ -391,15 +411,20 @@
   cursor: pointer;
 }
 
-/* 開閉マークのボタン。見た目はアイコンだけにする */
+/* 開閉マークのボタン。見た目はアイコンだけにする。角丸は、マウスを乗せて地が付いたときのため */
 .toggle {
   display: flex;
   align-items: center;
   padding: 0;
   border: 0;
+  border-radius: var(--rounded-xs);
   background: none;
   color: var(--color-on-surface-sub);
   cursor: pointer;
+}
+/* 写し（DragCard）の開閉マークは <span> なので、ボタンのときだけにする */
+button.toggle:hover {
+  background: var(--color-button-quiet);
 }
 .chevron {
   display: block;
@@ -444,13 +469,14 @@
   color: var(--color-on-surface-sub);
 }
 
-/* 工数（56px）・進捗（52px）。入力欄を右に寄せる */
+/* 工数（56px）・進捗（52px）。入力欄を右に寄せる。親の自動の値も、数字を同じ幅にする */
 .cardEffort {
   flex: none;
   display: flex;
   justify-content: flex-end;
   width: 56px;
   padding-right: var(--spacing-xs);
+  font-variant-numeric: tabular-nums;
 }
 .cardProgress {
   flex: none;
@@ -460,6 +486,7 @@
   gap: 1px;
   width: 52px;
   padding-right: var(--spacing-2xs);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 表の中の数値の入力欄（input-table）。右寄せ、工数は幅46px、進捗は幅36px */
@@ -472,6 +499,8 @@
   font-family: var(--typography-numeric-sm-font-family);
   font-size: var(--typography-numeric-sm-font-size);
   font-weight: var(--typography-numeric-sm-font-weight);
+  /* 入力欄は、親の数字の幅の設定を受け継がないので、ここでも書く */
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .effortInput {

@@ -24,6 +24,10 @@
   background: var(--color-surface);
   color: var(--color-on-surface-sub);
 }
+/* 選んでいない方だけ、マウスを乗せると button-quiet の地にする（選んでいる方は黒のまま） */
+.mode:hover:not([aria-pressed='true']) {
+  background: var(--color-button-quiet);
+}
 
 /* mode-toggle-active：選んでいる方 */
 .modeActive {

@@ -25,9 +25,13 @@
   background: transparent;
 }
 
-/* 問い（太字の1行目） */
+/*
+ * 問い（太字の1行目）。
+ * 問いには PJT名・タスク名が入る。空白のない長い英数字の名前でもはみ出さないよう、どこででも折り返す
+ */
 .title {
   margin: 0 0 var(--spacing-sm);
+  overflow-wrap: anywhere;
   font-family: var(--typography-body-md-font-family);
   font-size: var(--typography-body-md-font-size);
   font-weight: 700;
