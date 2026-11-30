@@ -1,6 +1,6 @@
 # Tsumikiri 技術設計（architecture.md）
 
-最終更新：2026-11-28
+最終更新：2026-11-30
 状態：**確定（2026-11-21）**
 
 SPEC.md が「何を作るか」、このファイルは「どう作るか（技術）」、DESIGN.md は「どう見せるか（見た目）」を書く。食い違ったら SPEC.md を正とする。
@@ -86,7 +86,14 @@ src/
 tests/             core と excel のテスト（docs/test-cases.md の例を元にする）。ui/ の React に依存しない関数のテストも置く
   helpers.ts       テストのデータを人の読む形（工数 3.5・進捗 60%）で短く作るための関数
 e2e/               画面のテスト（Playwright Test）
-  helpers.ts       時計を画面案の日（2026-11-19）に止めて開く関数など
+  helpers.ts       時計を画面案の日（2026-11-19）に止めて開く関数など。どのテストでも、ページの JavaScript のエラーと CSP に止められたものがあれば失敗にする
+build/             ビルドの仕組み（Vite のプラグイン）
+  csp.ts           ビルドした HTML の頭に CSP を書く（段階10B）
+docs/images/       画面案の画像（キャンバスから書き出したもの。SPEC.md と README から参照する）
+.github/
+  workflows/ci.yml   lint・テスト・ビルド・画面のテストと、GitHub Pages への公開
+  dependabot.yml     本番用のパッケージを毎月上げる PR の設定（段階10B）
+.npmrc             公開から14日たっていない版を入れない（min-release-age。段階10B）
 ```
 
 - 依存の向きは `ui → store → core`、`excel → core` の一方向にする。core は React も DOM も使わない
@@ -365,3 +372,14 @@ App
   - 書く権限（`pages: write`・`id-token: write`）は `deploy` にだけ渡す。ほかの job は読むだけ
   - 公開は1つずつ順番に行う（`concurrency`）。途中の公開は止めない
   - リポジトリの Pages の公開元は「GitHub Actions」（2026-11-25 に設定）。公開できるのは `main` だけ（`github-pages` 環境の決まり）
+- **外とつなぐ先を絞る（CSP。決定 2026-11-30）**：ビルドの最後に、`build/csp.ts` のプラグインが `dist/index.html` の頭に `<meta http-equiv="Content-Security-Policy">` を書く
+  - file:// と GitHub Pages はどちらも応答の頭（HTTP ヘッダ）を決められないので、`<meta>` で書く
+  - `default-src 'none'` で全部を止め、要るものだけを許す。許すのは、ビルドしたスクリプトと CSS（中身の sha256 のハッシュ）、Google Fonts の CSS（`fonts.googleapis.com`）と書体のファイル（`fonts.gstatic.com`）だけ。通信（`connect-src`）とフォームの送り先は止める
+  - ハッシュは、vite-plugin-singlefile がスクリプトと CSS を HTML に埋め込んだ後の中身で取る。そのため、プラグインは `viteSingleFile()` の後ろに置く
+  - 開発サーバーでは書かない（中身が変わり続けて、ハッシュで縛れないため）。画面のテストはビルドしたファイルを開くので、CSP の下で確かめられる
+  - 防げないこと：悪いコードがページごと外の URL へ移動させる送り方は、CSP では止められない
+- **依存の見張り（決定 2026-11-30）**
+  - `.npmrc` の `min-release-age=14`：`npm install` は、公開から14日たった版だけを選ぶ（子の依存も含む）。乗っ取られたアカウントから出た悪い版は、多くが数日で見つかって消されるため。`npm ci` は package-lock.json の版をそのまま入れる
+  - Dependabot の version updates（`.github/dependabot.yml`）：毎月1日に、本番用（`dependencies`）のパッケージを新しい版に上げる PR を1件にまとめて作る。公開から14日たった版だけ（`cooldown`）。`package.json` の版の書き方も上げる（`versioning-strategy: increase`）。コミットは `chore(deps): bump ...`（英語のまま。CLAUDE.md の例外）
+  - Dependabot の弱点の知らせ（alerts）：リポジトリの設定で有効にした。本番用の critical だけを残し、ほかはリポジトリの設定画面で作ったルール（auto-triage rules）で自動で閉じる。ルールは「critical 以外を閉じる」と「開発用を閉じる」の2つ（docs/tasks.md 10-5）。Security タブで見る
+  - 弱点を直す PR を自動で作る security updates は使わない

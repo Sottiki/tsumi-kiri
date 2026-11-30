@@ -1,0 +1,32 @@
+# Dependabot の version updates（新しい版に上げる PR を自動で作る）の設定
+#
+# 弱点の知らせ（alerts）は、このファイルではなくリポジトリの設定で有効にしている。
+# 知らせを自動で閉じるルール（本番用の critical だけを残す）も、設定画面で作る。
+# 弱点を直す PR を自動で作る security updates は、使わない（無効のまま）。
+# 決めたことは docs/architecture.md の10章にまとめてある。
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      # 毎月1日に調べる
+      interval: monthly
+      timezone: Asia/Tokyo
+    allow:
+      # 本番用（package.json の dependencies）だけを上げる。開発用の道具は対象にしない
+      - dependency-type: production
+    groups:
+      # 上がるものをまとめて、1件の PR にする
+      production:
+        patterns: ['*']
+    cooldown:
+      # 公開から14日たった版だけにする（.npmrc の min-release-age とそろえる）
+      default-days: 14
+    # package.json の版の書き方も、新しい版に合わせて上げる。
+    # 範囲の書き方（^19.3.1）は範囲のまま、ちょうどの書き方（4.4.0）はちょうどのまま上がる
+    versioning-strategy: increase
+    commit-message:
+      # 1行目は「chore(deps): bump ...」になる。ボットのコミットなので、英語のままにする
+      prefix: chore
+      include: scope
+    # 向き先（main）と、main が進んだときの自動の rebase は、既定の動きのままにする

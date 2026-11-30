@@ -1,12 +1,11 @@
 # 工数ガント（仮称：Tsumikiri） 仕様書
 
-最終更新：2026-11-28
-画面案（デザインキャンバス）：[https://claude.ai/artifact/Kz3HMTSvZyyh6AFz12QwsQ](https://claude.ai/artifact/Kz3HMTSvZyyh6AFz12QwsQ)
+最終更新：2026-11-30
+画面案（デザインキャンバス）：[https://claude.ai/artifact/Kz3HMTSvZyyh6AFz12QwsQ](https://claude.ai/artifact/Kz3HMTSvZyyh6AFz12QwsQ)（非公開。キャンバスから書き出した画像を `docs/images/` に置いてある）
 
-
-- ① メイン画面
-- ② Excel出力イメージ
-- ③ 詳細パネル
+- ① メイン画面：[docs/images/mockup-main.png](docs/images/mockup-main.png)
+- ② Excel出力イメージ：[docs/images/mockup-excel.png](docs/images/mockup-excel.png)
+- ③ 詳細パネル：[docs/images/mockup-detail-panel.png](docs/images/mockup-detail-panel.png)
 
 検討で決めたことは「8. 決定事項」にまとめてある。作業の進め方は CLAUDE.md を参照。
 
@@ -255,6 +254,9 @@
   - データはブラウザの中にだけ保存するので、公開しても他人にデータは見えない
   - ポートフォリオ用に、初めて開いたときはサンプルのPJTを表示する（3.1）
 - 技術構成：Vite + React + TypeScript。Excel出力は ExcelJS、祝日は @holiday-jp/holiday_jp を同梱する
+- 外とつなぐ先は、書体を読む Google Fonts だけにする。ページの頭に CSP（Content-Security-Policy）を書き、ほかへの通信をブラウザに止めてもらう
+  - 万一、使っているパッケージに悪いコードが混ざっても、データを外へ送れないようにするため
+  - スクリプトと CSS は、ビルドしたものだけを動かす（中身の指紋＝ハッシュで許す）
 
 ## 7. データ構造（実装の参考案。必須ではない）
 
@@ -284,7 +286,7 @@
 - ID（`1-2-1` 形式）は並び順から毎回作るので、保存しない
 - `daysOff`（休業日・有給）は全PJT共通。日本の祝日は保存せず、同梱のデータから求める
 
-## 8. 決定事項（2026-11-20〜28 確認）
+## 8. 決定事項（2026-11-20〜30 確認）
 
 1. 祝日と休業日：日本の祝日は自動で入れる。休業日・有給は自分で追加する一覧にし、全PJTで共通（5章）
 2. 動かす場所：主に自分のPC。GitHub Pages でも公開できるようにする（6章）
@@ -370,6 +372,7 @@
 82. バックアップの書き出し：ファイル名は `工数ガント_バックアップ_<出力日>.json`（3.1）
 83. バックアップの読み込み：先に中身を確かめ、壊れていれば理由を知らせて何も変えない。正しければ件数付きの確認を出して上書き。上書きは Ctrl+Z で戻せ、確認のボタンは主ボタン。読み込めたときの知らせは出さない（3.1）
 84. 知らせの出し方：画面の左下に浮かせ、閉じるまで残す。新しい知らせが来たら置き換える（6章）
+85. 外とつなぐ先：Google Fonts だけ。ページの頭に CSP を書き、スクリプトと CSS はビルドしたものだけをハッシュで許す（6章）
 
 ## 9. 将来の検討事項
 

@@ -380,6 +380,7 @@ function CardFields({
               className={styles.effortInput}
               aria-label={`${name}の工数（人日）`}
               inputMode="decimal"
+              autoComplete="off"
               value={formatTenths(row.effortTenths)}
               onDraft={actions.onEffort}
             />
@@ -398,6 +399,7 @@ function CardFields({
                 className={styles.progressInput}
                 aria-label={`${name}の進捗率（%）`}
                 inputMode="numeric"
+                autoComplete="off"
                 value={String(row.progressPct)}
                 onDraft={actions.onProgress}
               />

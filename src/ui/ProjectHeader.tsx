@@ -122,9 +122,14 @@ export function ProjectHeader() {
 
       <label className={controls.field}>
         PJT名
+        {/*
+          autoComplete="off"：ブラウザの自動入力の候補（住所録の名前など）を出さない（段階10B）。
+          このアプリの欄は、どれもログインや住所の欄ではないため。タスク名・工数などの欄も同じ
+        */}
         <DraftInput
           id={PROJECT_NAME_INPUT_ID}
           className={styles.nameInput}
+          autoComplete="off"
           value={project.name}
           onDraft={handleName}
         />

@@ -192,3 +192,29 @@ test('＋タスク追加と工程の帯の「＋」で、タスクを足せる',
   await page.keyboard.press('Control+z');
   await expect(row(page, '5-2')).toHaveCount(0);
 });
+
+test('文字の欄には、ブラウザの自動入力の候補を出さない（autocomplete="off"。段階10B）', async ({
+  page,
+}) => {
+  await openOnMockupDay(page);
+  // 詳細パネルも開き、一覧・上部・パネルの欄をまとめて確かめる
+  await page.getByRole('button', { name: '要件定義書作成の詳細を開く' }).click();
+
+  /** 文字を打つ欄（日付の欄・ファイルの欄・写しの読むだけの欄は除く）の autocomplete の値 */
+  const autocompleteOfTextFields = () =>
+    page
+      .locator('input:not([type="date"]):not([type="file"]):not([readonly])')
+      .evaluateAll((inputs) => inputs.map((input) => input.getAttribute('autocomplete')));
+
+  const values = await autocompleteOfTextFields();
+  // PJT名・タスク名と、工数・進捗率の欄（一覧と詳細パネル）がある
+  expect(values.length).toBeGreaterThan(10);
+  expect(new Set(values)).toEqual(new Set(['off']));
+
+  // 休業日・有給のダイアログの「名前」の欄も同じ。
+  // ボタンは画面の右上にあり、開いた詳細パネルの下になるので、先にパネルを閉じる
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: '休業日・有給' }).click();
+  const dialog = page.getByRole('dialog', { name: '休業日・有給' });
+  await expect(dialog.getByLabel('名前')).toHaveAttribute('autocomplete', 'off');
+});

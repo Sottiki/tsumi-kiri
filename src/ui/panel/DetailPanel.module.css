@@ -75,6 +75,10 @@
   border-radius: var(--rounded-sm);
   cursor: pointer;
 }
+/* マウスを乗せると button-quiet の地（押せないときは変えない） */
+.iconButton:hover:not(:disabled) {
+  background: var(--color-button-quiet);
+}
 /* 先頭・末尾で押せないとき。色を薄くして、押せないことを伝える */
 .iconButton:disabled {
   color: var(--color-on-surface-faint);
@@ -87,6 +91,10 @@
   background: var(--color-button-quiet);
   color: var(--color-on-surface);
   border-color: transparent;
+}
+/* もとから button-quiet の地なので、乗せたときは枠を出す（controls.module.css の iconClose と同じ） */
+.closeButton:hover {
+  border-color: var(--color-border-strong);
 }
 
 /*
@@ -261,6 +269,10 @@
   font-size: var(--typography-body-md-font-size);
   font-weight: 700;
   cursor: pointer;
+}
+/* 選んでいないボタンだけ、マウスを乗せると button-quiet の地にする（選んだボタンは色の地のまま） */
+.priorityButton:hover:not([aria-pressed='true']) {
+  background: var(--color-button-quiet);
 }
 /* 2つ目から左に区切り線 */
 .priorityButton + .priorityButton {
