@@ -381,5 +381,5 @@ App
 - **依存の見張り（決定 2026-11-30）**
   - `.npmrc` の `min-release-age=14`：`npm install` は、公開から14日たった版だけを選ぶ（子の依存も含む）。乗っ取られたアカウントから出た悪い版は、多くが数日で見つかって消されるため。`npm ci` は package-lock.json の版をそのまま入れる
   - Dependabot の version updates（`.github/dependabot.yml`）：毎月1日に、本番用（`dependencies`）のパッケージを新しい版に上げる PR を1件にまとめて作る。公開から14日たった版だけ（`cooldown`）。`package.json` の版の書き方も上げる（`versioning-strategy: increase`）。コミットは `chore(deps): bump ...`（英語のまま。CLAUDE.md の例外）
-  - Dependabot の弱点の知らせ（alerts）：リポジトリの設定で有効にした。本番用の critical だけを残し、ほかはリポジトリの設定画面で作ったルール（auto-triage rules）で自動で閉じる。Security タブで見る
+  - Dependabot の弱点の知らせ（alerts）：リポジトリの設定で有効にした。本番用の critical だけを残し、ほかはリポジトリの設定画面で作ったルール（auto-triage rules）で自動で閉じる。ルールは「critical 以外を閉じる」と「開発用を閉じる」の2つ（docs/tasks.md 10-5）。Security タブで見る
   - 弱点を直す PR を自動で作る security updates は使わない

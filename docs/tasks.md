@@ -28,7 +28,7 @@
 | 9A | Excel のブックを組み立てる | 1B の後（2〜8 と並行） | 完了 |
 | 9B | Excel出力のボタン | 4 と 9A の後 | 完了 |
 | 10A | 公開の仕組み | いつでも | 完了 |
-| 10B | 仕上げ（レビュー・README・画面案の画像） | 8 と 9B の後 | 未着手 |
+| 10B | 仕上げ（レビュー・README・画面案の画像） | 8 と 9B の後 | 完了 |
 
 段階1〜3は画面のない部分（計算とデータ）、段階4〜9は画面、段階10は公開。
 
@@ -299,13 +299,15 @@
 - [x] 10-4 画面案の画像を置き、SPEC.md と README から参照する（画面案のリンクは非公開のため）
   - 画像は、ユーザーがキャンバスから書き出して用意する（画面案はキャンバス専用の部品で書かれていて、手元のブラウザで描くには手間がかかるため）
   - 画像は `docs/images/` に置き、相対パスで参照する。画面案は `mockup-main.png`・`mockup-excel.png`・`mockup-detail-panel.png`
-- [ ] 10-5 Dependabot で依存を見張る。`npm audit` に残っているものを見直す
-  - 弱点の知らせ（alerts）を有効にした（2026-11-30）。本番用の critical だけを残し、ほかは自動で閉じるルール（auto-triage rules）をリポジトリの設定画面で作る
+- [x] 10-5 Dependabot で依存を見張る。`npm audit` に残っているものを見直す
+  - 弱点の知らせ（alerts）を有効にした（2026-11-30）。本番用の critical だけを残し、ほかは自動で閉じるルール（auto-triage rules）をリポジトリの設定画面で作った（2026-11-30）
+    - ルールは2つ：「critical 以外を閉じる」（Severity が Low・Moderate・High）と「開発用を閉じる」（Dependency scope が devDependency）。どちらも無期限で閉じる。1つのルールの中の条件は「かつ」になるおそれがあるので分けた
+    - 場所：Settings → Advanced Security → Dependabot rules の歯車。今あるアラートにも効き、閉じたものには通知が来ない
   - version updates：毎月1日に、本番用のパッケージを上げる PR を1件にまとめて作る。公開から14日たった版だけ（`.github/dependabot.yml`）
   - 弱点を直す PR を自動で作る security updates は使わない
   - `.npmrc` の `min-release-age=14` で、`npm install` も公開から14日たっていない版を入れない
   - 2026-11-25 の時点で、ExcelJS が使う `uuid` に中くらいの弱点が1件ある。特定の使い方をしたときだけ起きるもので、このアプリでは起きない見込み。直すには ExcelJS を古い版に戻すしかないので、様子見にしている
-  - 2026-11-30 に alerts を有効にすると、開発用の `minimatch` にも中くらいの弱点が1件出た。上の `uuid` と同じく critical ではないので、ルールで自動で閉じる
+  - 2026-11-30 に alerts を有効にすると、開発用の `minimatch` にも中くらいの弱点が1件出た。上の `uuid` と同じく critical ではないので、どちらもルールで自動で閉じられた（state が `auto_dismissed`）
 - [x] 10-6 ページの頭に CSP（Content-Security-Policy）を書き、外とつないでよい先を Google Fonts だけに絞る。万一パッケージに悪いコードが混ざっても、データを外へ送れないようにするため
   - `file://` で開いたときと GitHub Pages の両方で、画面・Excel出力・バックアップが動くことを確かめる
   - スクリプトと CSS は、ビルドしたものの中身の指紋（ハッシュ）だけを許す（`build/csp.ts`。決定事項85）
