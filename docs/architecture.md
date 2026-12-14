@@ -56,13 +56,14 @@ src/
     DaysOffDialog.tsx  休業日・有給のダイアログ（<dialog> の showModal）（段階8）
     daysOffModel.ts  休業日の足し方の決まり（期間から平日だけを取り出す、足した後の文、年ごとの一覧。React に依存しない。段階8）
     NoticeToast.tsx  ストアの知らせ（notice）を画面の左下に出す（段階8）
-    PopoverMenu.tsx  ボタンの下に開く小さなメニュー（HTML の popover）。PJTタブとバックアップで使う（段階8）
+    PopoverMenu.tsx  ボタンの下に開く小さなメニュー（HTML の popover）。PJTタブとバックアップで使う（段階8）。項目を選ぶと、メニューを開いたボタンを onSelect に渡す（段階11B）
     drag.ts          ドラッグで並べ替えるための共通の部品（マウスで掴む部品、ドラッグ中の Esc、写しを縦・横にだけ動かす modifier）。段階7で作り、段階8で共通にした
     controls.module.css  ボタン・入力欄の共通の見た目
     format.ts        数値の書式（工数 3.5、進捗の整数%）
     parse.ts         入力欄の文字の読み取り（format.ts の逆。正しい値だけを受ける。SPEC 3.1）
     DraftInput.tsx   打っている途中の文字を手元に持つ入力欄（DraftInput）と、その複数行版（DraftTextarea。詳細パネルのメモ）。正しい値になったときだけストアに反映する
-    ConfirmDialog.tsx  確認ダイアログ（<dialog> の showModal）。タスクの削除・PJTの削除（赤のボタン）と、バックアップの上書き（主ボタン）で使う
+    ConfirmDialog.tsx  確認ダイアログ（<dialog> の showModal）。タスクの削除・PJTの削除（赤のボタン）と、バックアップの上書き（主ボタン）で使う。anchor を渡すと、押したボタンのすぐ下か上に出す（段階11B）
+    dialogPlacement.ts  確認ダイアログを押したボタンの近くに置く位置の計算（はみ出すときは画面の内側に寄せる。React に依存しない。段階11B）
     chips.module.css・statusChip.ts  状態の札の見た目と、状態から札のクラスを引く表。タスク表と詳細パネルで共有する
     undoShortcut.ts  元に戻す・やり直すのキーの判定（React に依存しない）
     useUndoShortcuts.ts  そのキーを画面全体で受け取り、ストアの undo・redo を呼ぶ
@@ -269,7 +270,7 @@ JavaScript の数値は2進数の小数なので、`0.1 + 0.2` は `0.3000000000
 ```
 App
 ├─ ProjectTabs        PJTタブ（切り替え・追加・並べ替え・「▾」メニュー）
-│   └─ ConfirmDialog    PJTの削除の確認
+│   └─ ConfirmDialog    PJTの削除の確認（「▾」ボタンのすぐ下に出す）
 ├─ ProjectHeader      PJT名・開始日・エンド日／休業日・有給、バックアップ、Excel出力
 │   ├─ DaysOffDialog    休業日・有給の一覧（「休業日・有給」を押したときだけ描く）
 │   └─ BackupMenu       バックアップのメニュー（書き出し・読み込み）
@@ -280,7 +281,7 @@ App
 │   ├─ BoardHeader      列見出し／月・曜日・日付
 │   └─ BoardRow         1行＝左のカードと右の日付セル
 ├─ DetailPanel        詳細パネル（position: fixed で右に浮かせる。開いているタスクがなければ描かない）
-│   └─ ConfirmDialog    タスクの削除の確認
+│   └─ ConfirmDialog    タスクの削除の確認（「削除」ボタンのすぐ上に出す）
 └─ NoticeToast        知らせ（position: fixed で左下に浮かせる。知らせがなければ描かない）
 ```
 
@@ -301,6 +302,7 @@ App
   - 開いたときのスクロール（SPEC 3.2、決定事項71）：`Board.tsx` がバーのマス（`data-bar`）・左に固定したタスク表・見出し・パネル（`data-detail-panel`）の位置を測り、`scrollToBar.ts` がスクロールする先を決める。開いているタスクが変わったときだけ動かす
   - パネルを開いている間は、ガントの中身の右に「パネルの幅＋左右の余白」の分の空きを足す（SPEC 3.2、決定事項72。`Board.module.css` の `.contentWithPanel`）。空きがないと、ガントの終わり近くのバーは、右へスクロールしきってもパネルの下に隠れたままになるため
   - 削除の確認は `ConfirmDialog`（HTML の `<dialog>` を `showModal()` で開く）。外の部品を押せなくし、Esc でキャンセルになり、閉じたら前のフォーカスへ戻る、をブラウザに任せる
+  - 削除の確認は、押した「削除」ボタンのすぐ上に出す（段階11B、決定事項87）。`ConfirmDialog` に `anchor`（ボタンと、上下のどちらに出すか）を渡すと、開いた直後（`useLayoutEffect`。描く前）にボタンとダイアログの大きさを測り、`dialogPlacement.ts` の `placeDialogNear` で決めた位置に置き直す。画面の大きさが変わったときと、ダイアログ・ボタンの大きさが変わったとき（`ResizeObserver`。初めて出す文字の書体が後から届くと、高さが少し変わるため）も置き直す。PJTの削除は、メニュー（`PopoverMenu`）が項目の `onSelect` に渡す「▾」ボタンを使い、その下に出す
   - タスクを足す3つのボタン（`Toolbar` の「＋タスク追加」、`Board` の工程の帯の「＋」、パネルの「＋子タスクを追加」）は、足した後に `focusTaskNameAfterAdd` を呼ぶ。次の描画の前（`requestAnimationFrame`）まで待ってから、パネルのタスク名の欄を選ぶ（段階11A、決定事項86。PJTタブの `focusProjectName` と同じ待ち方）。ストアは DOM に触れないので、欄を選ぶのは画面の部品で行う
 - **ドラッグでの並べ替え（段階7）**
   - 一覧（`Board`）を dnd-kit の `DndContext` で囲み、カード（`BoardRow` の `TaskCard`）を `useDraggable` で掴めるようにする。dnd-kit が返す `attributes`（role・tabIndex など）は付けない。カードがキーボードで止まる部品になり、ブラウザの基本の動作が変わるため（決定事項74）
