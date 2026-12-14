@@ -167,3 +167,34 @@ test('空白のない長い名前でも、削除の確認の問いはダイア�
   // 横にはみ出していない（中身の幅が、見えている幅に収まる）
   expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
+
+test('削除の確認は「▾」ボタンのすぐ下に出て、画面が狭くなっても右端からはみ出さない（決定事項87）', async ({
+  page,
+}) => {
+  await openOnMockupDay(page);
+  await addProjectNamed(page, '第2期');
+
+  // 2つ目のタブ（第2期）のメニューから「削除」を押す
+  const menuButton = tabBar(page).getByRole('button', { name: '「第2期」のメニュー' });
+  await menuButton.click();
+  await page.getByRole('button', { name: '削除' }).click();
+  const dialog = page.getByRole('dialog', { name: '「第2期」を削除しますか？' });
+  await expect(dialog).toBeVisible();
+
+  // ボタンの下端から 4px（2xs）下に、左端をそろえて出る（メニューと同じ所）
+  const buttonBox = await menuButton.boundingBox();
+  const dialogBox = await dialog.boundingBox();
+  if (buttonBox === null || dialogBox === null) throw new Error('ボタンかダイアログが見えません');
+  expect(dialogBox.y).toBeCloseTo(buttonBox.y + buttonBox.height + 4, 0);
+  expect(dialogBox.x).toBeCloseTo(buttonBox.x, 0);
+
+  // 開いたまま画面を狭くすると、置き直す。右端が、画面の右端から 16px（layout.panel-inset）の所に来る
+  const narrowWidth = 640;
+  await page.setViewportSize({ width: narrowWidth, height: 800 });
+  await expect
+    .poll(async () => {
+      const box = await dialog.boundingBox();
+      return box === null ? null : Math.round(box.x + box.width);
+    })
+    .toBe(narrowWidth - 16);
+});

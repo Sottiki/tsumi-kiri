@@ -18,6 +18,16 @@
 }
 
 /*
+ * 押したボタンの近くに出すとき（段階11B、決定事項87）。
+ * ブラウザの既定（上下左右を 0 にし、margin: auto で画面の真ん中に置く）を消す。
+ * top・left は ConfirmDialog.tsx が、ボタンの位置を測って書き込む（PopoverMenu と同じ作り）
+ */
+.anchored {
+  inset: auto;
+  margin: 0;
+}
+
+/*
  * ダイアログの後ろは暗くしない（詳細パネルと同じく、背景を暗くしない。DESIGN.md の Do's and Don'ts）。
  * ブラウザの既定では薄く暗くなるので、透明にする
  */

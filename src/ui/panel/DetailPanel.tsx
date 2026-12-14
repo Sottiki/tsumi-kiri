@@ -12,7 +12,7 @@
  * 5. 日程：通常と残業の開始日・終了日（6-7）
  * 6. 工程と親タスクの付け替え（6-8）
  * 7. メモ（6-9）
- * 8. 下部：削除（件数つきの確認）、＋子タスクを追加（6-10）
+ * 8. 下部：削除（件数つきの確認。確認は「削除」ボタンのすぐ上に出す。段階11B）、＋子タスクを追加（6-10）
  *
  * ■ 入力のしかた
  * 保存ボタンは置かない。打った瞬間に、ストアの操作で反映する（SPEC 3.2、決定事項5）。
@@ -121,8 +121,9 @@ function OpenPanel({ taskId }: { taskId: string }) {
   const actions = useAppStore((state) => state.actions);
   const { openTask } = actions;
 
-  // 削除の確認を出しているか
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  // 削除の確認を出しているときの、押した「削除」ボタン（確認をこのすぐ上に出す。決定事項87）。
+  // 出していなければ null
+  const [deleteButton, setDeleteButton] = useState<HTMLButtonElement | null>(null);
 
   // 一覧に表示されている行の並び。前後への移動に使う（たたんで隠れている行を飛ばすため）
   const rows = displayedRows(computed);
@@ -197,7 +198,11 @@ function OpenPanel({ taskId }: { taskId: string }) {
       </div>
 
       <footer className={styles.footer}>
-        <button type="button" className={controls.danger} onClick={() => setConfirmingDelete(true)}>
+        <button
+          type="button"
+          className={controls.danger}
+          onClick={(event) => setDeleteButton(event.currentTarget)}
+        >
           削除
         </button>
         <div className={styles.spacer} />
@@ -217,7 +222,7 @@ function OpenPanel({ taskId }: { taskId: string }) {
         )}
       </footer>
 
-      {confirmingDelete && (
+      {deleteButton !== null && (
         <ConfirmDialog
           title={`「${task.name}」を削除しますか？`}
           messages={[
@@ -226,9 +231,11 @@ function OpenPanel({ taskId }: { taskId: string }) {
             '削除しても、元に戻す（Ctrl+Z）で戻せます。',
           ]}
           confirmLabel="削除"
-          onCancel={() => setConfirmingDelete(false)}
+          onCancel={() => setDeleteButton(null)}
           // 削除すると、開いていたタスクがなくなるので、ストアがパネルを閉じる
           onConfirm={() => actions.deleteTask(taskId)}
+          // 「削除」ボタンのすぐ上に出す（決定事項87）。パネルは画面の右端にあるので、はみ出す分は左へ寄る
+          anchor={{ element: deleteButton, side: 'above' }}
         />
       )}
     </aside>
