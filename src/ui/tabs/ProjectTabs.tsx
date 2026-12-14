@@ -5,7 +5,8 @@
  * - タブを押すと、そのPJTに切り替える（元に戻すの対象にしない。決定事項43）
  * - 「＋」で新しいPJTを足し、PJT名の欄にカーソルを入れて名前を選んだ状態にする（決定事項80）
  * - どのタブにも、名前の右に「▾」のメニュー。中身は「削除」だけ（決定事項77）。
- *   押してもタブは切り替えない。削除は確認ダイアログを出してから行う（決定事項78）
+ *   押してもタブは切り替えない。削除は確認ダイアログを出してから行う（決定事項78）。
+ *   確認は、押した所から遠くならないよう、「▾」ボタンのすぐ下に出す（段階11B、決定事項87。Issue #28）
  * - タブをマウスでドラッグして並べ替える（決定事項79。状態は useTabDrag.ts）
  *
  * ■ タブの作り
@@ -40,8 +41,14 @@ export function ProjectTabs() {
     (state) => state.actions,
   );
 
-  /** 削除の確認を出しているPJT。出していなければ null */
-  const [deleting, setDeleting] = useState<Project | null>(null);
+  /**
+   * 削除の確認を出しているPJTと、メニューを開いた「▾」ボタン（確認をこのすぐ下に出す）。
+   * 出していなければ null
+   */
+  const [deleting, setDeleting] = useState<{
+    project: Project;
+    opener: HTMLButtonElement | null;
+  } | null>(null);
 
   const listRef = useRef<HTMLDivElement>(null);
   const drag = useTabDrag({ projects, listRef, onReorder: reorderProject });
@@ -74,7 +81,7 @@ export function ProjectTabs() {
               dimmed={project.id === drag.activeId}
               canDelete={canDelete}
               onSelect={selectProject}
-              onDelete={setDeleting}
+              onDelete={(target, opener) => setDeleting({ project: target, opener })}
             />
           ))}
         </div>
@@ -115,14 +122,18 @@ export function ProjectTabs() {
 
       {deleting !== null && (
         <ConfirmDialog
-          title={`「${deleting.name}」を削除しますか？`}
-          messages={deleteMessages(deleting)}
+          title={`「${deleting.project.name}」を削除しますか？`}
+          messages={deleteMessages(deleting.project)}
           confirmLabel="削除"
           onConfirm={() => {
-            deleteProject(deleting.id);
+            deleteProject(deleting.project.id);
             setDeleting(null);
           }}
           onCancel={() => setDeleting(null)}
+          // 「▾」ボタンのすぐ下に出す（決定事項87）。ボタンが分からなければ、画面の真ん中に出す
+          anchor={
+            deleting.opener === null ? undefined : { element: deleting.opener, side: 'below' }
+          }
         />
       )}
     </nav>
@@ -150,7 +161,8 @@ interface ProjectTabProps {
   /** 削除できるか（最後の1つでないか） */
   canDelete: boolean;
   onSelect: (projectId: string) => void;
-  onDelete: (project: Project) => void;
+  /** メニューの「削除」。opener は、メニューを開いた「▾」ボタン */
+  onDelete: (project: Project, opener: HTMLButtonElement | null) => void;
 }
 
 function ProjectTab({ project, active, dimmed, canDelete, onSelect, onDelete }: ProjectTabProps) {
@@ -183,7 +195,7 @@ function ProjectTab({ project, active, dimmed, canDelete, onSelect, onDelete }: 
         buttonContent={<ChevronDownIcon />}
         align="start"
       >
-        <MenuItem onSelect={() => onDelete(project)} disabled={!canDelete}>
+        <MenuItem onSelect={(opener) => onDelete(project, opener)} disabled={!canDelete}>
           削除
         </MenuItem>
         {!canDelete && <MenuNote>最後のPJTは削除できません</MenuNote>}

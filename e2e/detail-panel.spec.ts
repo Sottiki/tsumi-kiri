@@ -102,6 +102,40 @@ test('削除は件数つきの確認を出し、Ctrl+Z で戻せる', async ({ p
   await expect(row(page, '2-1-2')).toContainText('DB設計');
 });
 
+test('削除の確認は、パネルの「削除」ボタンのすぐ上に出る（決定事項87）', async ({ page }) => {
+  await openOnMockupDay(page);
+  await openCard(page, '2-1');
+
+  // ダイアログもパネルの中に描かれ、開くと「削除」ボタンが2つになるので、パネルの下部（footer）のボタンを指す
+  const deleteButton = panel(page).locator('footer').getByRole('button', { name: '削除' });
+  await deleteButton.click();
+  const dialog = page.getByRole('dialog', { name: '「基本設計」を削除しますか？' });
+  await expect(dialog).toBeVisible();
+
+  // 下端が、ボタンの上端から 4px（2xs）上に来る。
+  // 初めて出す文字の書体が後から届くと、ダイアログやボタンの高さが変わって置き直されるので、落ち着くまで待つ
+  await expect
+    .poll(async () => {
+      const box = await dialog.boundingBox();
+      const button = await deleteButton.boundingBox();
+      if (box === null || button === null) return null;
+      return Math.abs(box.y + box.height - (button.y - 4)) < 0.5;
+    })
+    .toBe(true);
+
+  const buttonBox = await deleteButton.boundingBox();
+  const dialogBox = await dialog.boundingBox();
+  const viewport = page.viewportSize();
+  if (buttonBox === null || dialogBox === null || viewport === null) {
+    throw new Error('ボタンかダイアログが見えません');
+  }
+  // 左端はボタンにそろえる。パネルは画面の右端にあるので、はみ出す分だけ左へ寄り、
+  // 右端は画面の右端から 16px（layout.panel-inset）の所に来る
+  const expectedLeft = Math.min(buttonBox.x, viewport.width - 16 - dialogBox.width);
+  expect(dialogBox.x).toBeCloseTo(expectedLeft, 0);
+  expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(viewport.width - 16 + 0.5);
+});
+
 test('付け替えと、子タスクの追加ができる', async ({ page }) => {
   await openOnMockupDay(page);
   await openCard(page, '2-2'); // 詳細設計（末端）

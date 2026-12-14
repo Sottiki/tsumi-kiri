@@ -13,6 +13,8 @@
  * 項目のボタンにも popoverTarget（同じ箱の id）と popoverTargetAction="hide" を付ける。
  * 押すと、onSelect を呼んだ後に、ブラウザがメニューを閉じる。閉じるための JavaScript は書かなくてよい。
  * 箱の id は、React の context で項目に渡す（項目を並べる側が id を知らなくてよいように）。
+ * onSelect には、メニューを開いたボタンを渡す。PJTの削除の確認を、そのボタンのすぐ下に出すため（段階11B、決定事項87）。
+ * メニューは閉じて消えるので、確認ダイアログの目印には、残っている開いたボタンを使う。
  *
  * ■ 位置
  * top layer に出た箱は、ふだんは画面の真ん中に置かれる。開く直前（beforetoggle）にボタンの位置を測り、
@@ -21,11 +23,25 @@
  * 開いている間に画面をスクロールすることはない（画面全体は動かさない作り。architecture.md 8章）ので、開くときだけ測ればよい。
  */
 
-import { createContext, useContext, useId, useRef, type ReactNode, type ToggleEvent } from 'react';
+import {
+  createContext,
+  useContext,
+  useId,
+  useRef,
+  type ReactNode,
+  type RefObject,
+  type ToggleEvent,
+} from 'react';
 import styles from './PopoverMenu.module.css';
 
-/** 開いているメニューの箱の id。MenuItem が、押したときに閉じる先として使う */
-const MenuIdContext = createContext<string | undefined>(undefined);
+/** メニューから項目（MenuItem）へ渡すもの */
+interface MenuContextValue {
+  /** 開いているメニューの箱の id。MenuItem が、押したときに閉じる先として使う */
+  menuId: string;
+  /** メニューを開いたボタン。MenuItem が、押したときに onSelect へ渡す */
+  buttonRef: RefObject<HTMLButtonElement | null>;
+}
+const MenuContext = createContext<MenuContextValue | null>(null);
 
 interface PopoverMenuProps {
   /** メニューを開くボタンの中身（文字やアイコン） */
@@ -94,7 +110,7 @@ export function PopoverMenu({
         onBeforeToggle={handleBeforeToggle}
         data-no-drag
       >
-        <MenuIdContext.Provider value={menuId}>{children}</MenuIdContext.Provider>
+        <MenuContext.Provider value={{ menuId, buttonRef }}>{children}</MenuContext.Provider>
       </div>
     </>
   );
@@ -102,6 +118,7 @@ export function PopoverMenu({
 
 /**
  * メニューの項目。押すと onSelect を呼び、その後にブラウザがメニューを閉じる（popoverTargetAction="hide"）。
+ * onSelect には、メニューを開いたボタンを渡す（使わない項目は、受け取らなくてよい）。
  * disabled のときは押せない（最後のPJTの「削除」）。押せない理由は、下に MenuNote で添える
  */
 export function MenuItem({
@@ -109,19 +126,19 @@ export function MenuItem({
   disabled = false,
   children,
 }: {
-  onSelect: () => void;
+  onSelect: (opener: HTMLButtonElement | null) => void;
   disabled?: boolean;
   children: ReactNode;
 }) {
-  const menuId = useContext(MenuIdContext);
+  const menu = useContext(MenuContext);
   return (
     <button
       type="button"
       className={styles.item}
-      popoverTarget={menuId}
+      popoverTarget={menu?.menuId}
       popoverTargetAction="hide"
       disabled={disabled}
-      onClick={onSelect}
+      onClick={() => onSelect(menu?.buttonRef.current ?? null)}
     >
       {children}
     </button>
