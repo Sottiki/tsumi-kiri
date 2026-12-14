@@ -28,13 +28,14 @@
  */
 
 import { DndContext, DragOverlay } from '@dnd-kit/core';
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { selectActiveProject } from '../../store/appStore';
 import { useAppStore } from '../../store';
 import { displayedHoursPerDay, displayedRows } from '../../store/derived';
 import { localToday } from '../../store/appStore';
-import type { Project, Task } from '../../core/types';
+import type { PhaseId, Project, Task } from '../../core/types';
 import { cx } from '../cx';
+import { focusTaskNameAfterAdd } from '../panel/DetailPanel';
 import { BoardHeader } from './BoardHeader';
 import { BoardRow, DragCard } from './BoardRow';
 import { layoutRows } from './rowLayout';
@@ -81,6 +82,17 @@ export function Board() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+
+  // 工程の帯の「＋」：その工程の末尾にタスクを足し、パネルのタスク名の欄を選ぶ（決定事項86）。
+  // 行（BoardRow）は React.memo で包んであり、渡す関数が描くたびに作り直されると、全部の行を描き直してしまう。
+  // useCallback で、addTaskToPhase が変わらない限り同じ関数を渡す
+  const handleAddToPhase = useCallback(
+    (phaseId: PhaseId) => {
+      addTaskToPhase(phaseId);
+      focusTaskNameAfterAdd();
+    },
+    [addTaskToPhase],
+  );
 
   // 開いているタスクが変わったら、そのバーが詳細パネルに隠れない範囲の中央に来るようスクロールする。
   // useEffect は描き終わった後に動くので、足したばかりの行も、開いたばかりのパネルも、もう画面にある
@@ -142,7 +154,7 @@ export function Board() {
                   onOpen={openTask}
                   onToggle={toggleCollapsed}
                   onUpdateTask={updateTask}
-                  onAddToPhase={addTaskToPhase}
+                  onAddToPhase={handleAddToPhase}
                   dimmed={drag.dimmedKeys.has(layout.row.key)}
                 />
               ),
