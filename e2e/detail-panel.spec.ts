@@ -119,6 +119,33 @@ test('付け替えと、子タスクの追加ができる', async ({ page }) => 
   await expect(panel(page).getByRole('button', { name: '＋ 子タスクを追加' })).toBeHidden();
 });
 
+test('タスクを足すと、パネルのタスク名が選ばれ、打った名前に置き換わる（決定事項86）', async ({
+  page,
+}) => {
+  await openOnMockupDay(page);
+  const name = panel(page).getByLabel('タスク名');
+
+  // ＋タスク追加：最初の工程の末尾（1-3）に足し、パネルのタスク名の欄にカーソルが入る
+  await page.getByRole('button', { name: '＋ タスク追加' }).click();
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue('新しいタスク');
+  // 名前が選ばれているので、打つと「新しいタスク」が置き換わる
+  await page.keyboard.type('画面一覧の作成');
+  await expect(row(page, '1-3')).toContainText('画面一覧の作成');
+
+  // 工程の帯の「＋」：リリースの末尾（5-2）に足す
+  await page.getByRole('button', { name: 'リリースにタスクを追加' }).click();
+  await expect(name).toBeFocused();
+  await page.keyboard.type('リリース判定');
+  await expect(row(page, '5-2')).toContainText('リリース判定');
+
+  // ＋子タスクを追加：開いている 5-2 の子（5-2-1）を足す
+  await panel(page).getByRole('button', { name: '＋ 子タスクを追加' }).click();
+  await expect(name).toBeFocused();
+  await page.keyboard.type('判定会議の準備');
+  await expect(row(page, '5-2-1')).toContainText('判定会議の準備');
+});
+
 test('開いたタスクのバーが、パネルに隠れない範囲に来るようスクロールする', async ({ page }) => {
   await openOnMockupDay(page);
   // 5-1 本番リリースのバーは、ガントの終わり近く（12/31〜1/4）にある

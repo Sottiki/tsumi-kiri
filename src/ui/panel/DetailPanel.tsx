@@ -75,6 +75,28 @@ const PHASE_NAMES = Object.fromEntries(PHASES.map((phase) => [phase.id, phase.na
   string
 >;
 
+/** タスク名の欄の id。タスクを足した後に、この欄を選ぶのに使う（focusTaskNameAfterAdd） */
+const TASK_NAME_INPUT_ID = 'task-name-input';
+
+/**
+ * 足したタスクのタスク名の欄にカーソルを入れ、名前を選んだ状態にする（決定事項86。Issue #26）。
+ * 選んだ状態で打てば、「新しいタスク」が打った名前に置き換わる（PJTを足したときの決定事項80と同じ）。
+ *
+ * タスクを足す3つのボタン（＋タスク追加・工程の帯の「＋」・＋子タスクを追加）から、足した直後に呼ぶ。
+ * 足した直後は、まだパネルが新しいタスクで描き直されていない（描き直しは、ボタンの処理が終わった後に行われる）。
+ * そこで、次の描画の前（requestAnimationFrame）まで待ってから欄を探す。
+ * PJTタブの「＋」の focusProjectName（ProjectHeader.tsx）と同じ待ち方
+ */
+export function focusTaskNameAfterAdd() {
+  requestAnimationFrame(() => {
+    const input = document.getElementById(TASK_NAME_INPUT_ID);
+    if (input instanceof HTMLInputElement) {
+      input.focus();
+      input.select();
+    }
+  });
+}
+
 // ---------------------------------------------------------------------------
 // 入口：開いているタスクがあるときだけ描く
 // ---------------------------------------------------------------------------
@@ -184,7 +206,11 @@ function OpenPanel({ taskId }: { taskId: string }) {
           <button
             type="button"
             className={controls.secondary}
-            onClick={() => actions.addChildTask(taskId)}
+            onClick={() => {
+              // 足せたとき（id が返ったとき）だけ、足した子のタスク名を選ぶ（決定事項86）。
+              // 孫の階層では足せず null が返るが、そのときはボタン自体を出していない
+              if (actions.addChildTask(taskId) !== null) focusTaskNameAfterAdd();
+            }}
           >
             ＋ 子タスクを追加
           </button>
@@ -276,6 +302,7 @@ function PanelHeader({
       </div>
 
       <DraftInput
+        id={TASK_NAME_INPUT_ID}
         className={styles.nameInput}
         aria-label="タスク名"
         autoComplete="off"
