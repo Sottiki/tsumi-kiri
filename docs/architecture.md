@@ -1,6 +1,6 @@
 # Tsumikiri 技術設計（architecture.md）
 
-最終更新：2026-11-30
+最終更新：2026-12-14
 状態：**確定（2026-11-21）**
 
 SPEC.md が「何を作るか」、このファイルは「どう作るか（技術）」、DESIGN.md は「どう見せるか（見た目）」を書く。食い違ったら SPEC.md を正とする。
@@ -80,7 +80,7 @@ src/
       reorder.ts       ドラッグでの並べ替え：兄弟とかたまり、指の位置から落とす先と青い線の行を求める（React に依存しない。段階7）。すき間の決め方（gapAt）は縦横共通で、PJTタブでも使う
       useRowDrag.ts    ドラッグ中の状態（掴んだタスク・青い線）と、指と行の位置を測る処理。DndContext に渡す値を返す（段階7）
     panel/           詳細パネル（段階6）
-      DetailPanel.tsx  パネル本体。開いているタスク（view.openTaskId）の全項目を出し、ストアの操作で反映する
+      DetailPanel.tsx  パネル本体。開いているタスク（view.openTaskId）の全項目を出し、ストアの操作で反映する。足したタスクのタスク名の欄を選ぶ focusTaskNameAfterAdd も持つ（段階11A）
       panelModel.ts    前後のタスク、親タスクの選択肢、終わった分の工数、日程の表の終了日の色（React に依存しない）
   main.tsx
 tests/             core と excel のテスト（docs/test-cases.md の例を元にする）。ui/ の React に依存しない関数のテストも置く
@@ -301,6 +301,7 @@ App
   - 開いたときのスクロール（SPEC 3.2、決定事項71）：`Board.tsx` がバーのマス（`data-bar`）・左に固定したタスク表・見出し・パネル（`data-detail-panel`）の位置を測り、`scrollToBar.ts` がスクロールする先を決める。開いているタスクが変わったときだけ動かす
   - パネルを開いている間は、ガントの中身の右に「パネルの幅＋左右の余白」の分の空きを足す（SPEC 3.2、決定事項72。`Board.module.css` の `.contentWithPanel`）。空きがないと、ガントの終わり近くのバーは、右へスクロールしきってもパネルの下に隠れたままになるため
   - 削除の確認は `ConfirmDialog`（HTML の `<dialog>` を `showModal()` で開く）。外の部品を押せなくし、Esc でキャンセルになり、閉じたら前のフォーカスへ戻る、をブラウザに任せる
+  - タスクを足す3つのボタン（`Toolbar` の「＋タスク追加」、`Board` の工程の帯の「＋」、パネルの「＋子タスクを追加」）は、足した後に `focusTaskNameAfterAdd` を呼ぶ。次の描画の前（`requestAnimationFrame`）まで待ってから、パネルのタスク名の欄を選ぶ（段階11A、決定事項86。PJTタブの `focusProjectName` と同じ待ち方）。ストアは DOM に触れないので、欄を選ぶのは画面の部品で行う
 - **ドラッグでの並べ替え（段階7）**
   - 一覧（`Board`）を dnd-kit の `DndContext` で囲み、カード（`BoardRow` の `TaskCard`）を `useDraggable` で掴めるようにする。dnd-kit が返す `attributes`（role・tabIndex など）は付けない。カードがキーボードで止まる部品になり、ブラウザの基本の動作が変わるため（決定事項74）
   - 掴むのはマウスだけ（`ui/drag.ts` の `DragPointerSensor`）。5px 動かしたらドラッグを始め、動かさずに離せばクリック（詳細パネルを開く）。入力欄と開閉マーク（`data-no-drag`）では掴まない
